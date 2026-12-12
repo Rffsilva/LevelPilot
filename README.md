@@ -37,9 +37,11 @@ Nothing is accepted, handed in, abandoned, sold or equipped for you. Automatic a
 
 ## Install
 
-1. Download the repository and put the folder in `Interface/AddOns`, named `LevelPilot`.
-2. Install **QuestieDB**. LevelPilot reads its quest data from it.
+1. Download the repository.
+2. Copy the `LevelPilot` and `LevelPilot_Data` folders into `Interface/AddOns`.
 3. Log in. The arrow appears as soon as the quest data has loaded.
+
+**Quest data.** If you have QuestieDB installed, LevelPilot uses it. If not, it loads `LevelPilot_Data`, a built-in copy of the same database, so it works on its own.
 
 Built for WoW Forever (interface 16001).
 
@@ -63,8 +65,9 @@ In a party, LevelPilot talks to other copies of itself over the game's party add
 
 ## Credits
 
-Quest data comes from [QuestieDB](https://github.com/Questie/Questie), the work of the Questie team and its many contributors. LevelPilot is a separate project and is not affiliated with them.
+All quest data is the work of the [Questie](https://github.com/Questie/Questie) team and its many contributors. `LevelPilot_Data` is a renamed copy of QuestieDB 1.1.13; [NOTICE.md](LevelPilot_Data/NOTICE.md) lists who made it and what was changed. LevelPilot is a separate project and is not affiliated with them.
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE)
+- `LevelPilot`: [GNU Affero General Public License v3.0](LICENSE)
+- `LevelPilot_Data`: the licence of the original database, see [LevelPilot_Data/LICENSE.md](LevelPilot_Data/LICENSE.md)

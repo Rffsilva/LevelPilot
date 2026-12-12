@@ -1,1 +1,9 @@
+# Only LevelPilot lives in this repository; other addons in this folder are ignored.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/docs/
+!/LevelPilot/
+!/LevelPilot_Data/
 .DS_Store
