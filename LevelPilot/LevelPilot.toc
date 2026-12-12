@@ -4,7 +4,7 @@
 ## Author: Ricardo
 ## Version: 3.3.0
 ## Category: Quests
-## IconTexture: Interface\Icons\Ability_Hunter_Pathfinding
+## IconTexture: Interface\AddOns\LevelPilot\Media\icon
 ## OptionalDeps: QuestieDB, Questie
 ## SavedVariables: LevelPilotDB
 ## SavedVariablesPerCharacter: LevelPilotCharDB

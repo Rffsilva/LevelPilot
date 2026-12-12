@@ -1001,7 +1001,7 @@ function UI.MinimapButton()
     local icon = mapButton:CreateTexture(nil, "ARTWORK")
     icon:SetSize(18, 18)
     icon:SetPoint("CENTER")
-    icon:SetTexture("Interface\\Icons\\Ability_Hunter_Pathfinding")
+    icon:SetTexture("Interface\\AddOns\\LevelPilot\\Media\\icon")
     if icon.SetTexCoord then icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
     local ring = mapButton:CreateTexture(nil, "OVERLAY")
     ring:SetSize(46, 46)

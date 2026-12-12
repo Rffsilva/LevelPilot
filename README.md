@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" align="right" alt="LevelPilot icon">
+
 # LevelPilot
 
 **One arrow. One instruction. The fastest way to the next level.**
