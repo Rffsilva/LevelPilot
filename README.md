@@ -4,6 +4,8 @@
 
 LevelPilot is a leveling guide for World of Warcraft that never makes you open a map and wonder what to do next. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Kill quests come first.
 
+[![Download LevelPilot](https://img.shields.io/badge/Download-LevelPilot.zip-33d6ff?style=for-the-badge)](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot.zip)
+
 ![LevelPilot: the guide, the plan and the zone advice](docs/overview.png)
 
 ## What it does
@@ -37,7 +39,7 @@ Nothing is accepted, handed in, abandoned, sold or equipped for you. Automatic a
 
 ## Install
 
-1. Download the repository.
+1. [Download LevelPilot.zip](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot.zip) and unzip it.
 2. Copy the `LevelPilot` and `LevelPilot_Data` folders into `Interface/AddOns`.
 3. Log in. The arrow appears as soon as the quest data has loaded.
 
