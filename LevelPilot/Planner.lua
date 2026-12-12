@@ -298,6 +298,8 @@ function Planner.Rebuild()
     end
   end
 
+  -- A dungeon chosen by hand: its quests may be picked up wherever their givers are.
+  safe(ns.Plan.Chosen)
   Planner.logCount = #log
   Planner.logFull = not Quests.HasRoom(#log)
   if not Planner.logFull then
@@ -551,6 +553,39 @@ function Planner.Tick()
     score(steps[i], continent, px, py, now, level, solo)
     ranked[i] = steps[i]
   end
+  -- A dungeon chosen by hand: pick up its quests first, nearest first, then go to the door.
+  local run = Planner.headingDungeon
+  if run then
+    local wantedFor = ns.Plan.chosenQuests or {}
+    local door, pickups, names = nil, 0, {}
+    for i = 1, #ranked do
+      local step = ranked[i]
+      if step.key == "dungeon:" .. run then
+        door = step
+      elseif step.kind == "accept" and wantedFor[step.questId] and step.point and step.distance and not step.offContinent
+        and not step.point.dungeon then -- one given inside is picked up in there
+        step.score = step.distance * 0.01
+        step.forRun = run
+        pickups = pickups + 1
+        if #names < 5 then names[#names + 1] = step.title end
+      end
+    end
+    if door then
+      if pickups > 0 then
+        door.score = door.score + 20000
+        door.sub = ("After picking up %d quest%s for it"):format(pickups, pickups == 1 and "" or "s")
+        if not ns.Plan.chosenTold then
+          ns.Plan.chosenTold = true
+          ns.Print(("%s: %d quest%s to pick up first (%s). The arrow takes you to them, then to the entrance. "
+            .. "Click the X on the guide to leave one out."):format(run, pickups, pickups == 1 and "" or "s",
+            table.concat(names, ", ")))
+        end
+      else
+        door.sub = "You chose to go here"
+      end
+    end
+  end
+
   -- Hand-ins: several at one place are worth the trip together; a single far one waits while
   -- there is still work close by.
   local workNear = false
@@ -735,7 +770,7 @@ function Planner.Pin(questId, title)
   else
     ns.char.ignored[questId] = nil -- a skipped quest picked by hand counts again
     ns.char.focus = { id = questId, title = title, since = GetTime() }
-    ns.Print(("pinned \"%s\". The arrow stays on it; right-click the quest name on the guide to release it."):format(
+    ns.Print(("pinned \"%s\". The arrow stays on it until its work is done; /lp unpin releases it."):format(
       title or "that quest"))
   end
   ns.RequestRebuild()

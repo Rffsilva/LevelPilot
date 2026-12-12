@@ -563,6 +563,37 @@ local function simulate(others, without)
     hereMap = state.map, alone = alone, rates = rates }
 end
 
+--- A dungeon chosen by hand: its quests are worth picking up before going in. Makes them
+--- available to the step list wherever their givers are, and remembers which they are.
+Plan.chosenQuests = {}
+function Plan.Chosen()
+  local name = ns.Planner.headingDungeon
+  local state = Zones.state
+  if not name or not state or not state.level then
+    if Plan.chosenFor then
+      Plan.chosenFor, Plan.chosenQuests = nil, {}
+      if not ns.db.planSteer then Quests.wanted, Quests.wantedFar = {}, false end
+    end
+    return
+  end
+  local list = dungeonQuests(name, { { me = true, level = state.level } }, state.level, {})
+  local chosen, names = {}, {}
+  local wanted = Quests.wanted
+  local have = {}
+  for _, entry in ipairs(wanted) do have[entry.id] = true end
+  for _, quest in ipairs(list) do
+    local entry = quest.entry
+    chosen[entry.id] = true
+    if not have[entry.id] then wanted[#wanted + 1] = entry end
+  end
+  Quests.wantedFar = true
+  Plan.chosenQuests = chosen
+  if Plan.chosenFor ~= name then
+    Plan.chosenFor = name
+    Plan.chosenTold = false
+  end
+end
+
 local groupKey, groupAt
 
 --- Keep the group plan up to date when this client is the one that works it out.
@@ -816,6 +847,12 @@ local function optionLines(add, plan, limit, only, mine)
       detail = (trip or "no trip") .. (option.needsGroup and ", needs a group" or "")
       why[#why + 1] = "Two runs in a row, the second a little quicker."
       if (option.quests or 0) > 0 then why[#why + 1] = plural(option.quests, "quest") .. " inside add their reward on the first visit." end
+      if option.list and #option.list > 0 then
+        local names = {}
+        for index = 1, math.min(#option.list, 5) do names[index] = option.list[index].entry.name end
+        why[#why + 1] = "Click and the arrow takes you to pick up first: " .. table.concat(names, ", ")
+          .. (#option.list > 5 and " and more." or ".")
+      end
       if option.needsGroup then
         why[#why + 1] = (option.finding or 0) > 0 and ("About %s to find a group is counted in."):format(duration(option.finding))
           or "Needs a group of five."

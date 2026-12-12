@@ -150,6 +150,7 @@ local nextHeader, nextRows = nil, {}
 local partyHeader, partyRows = nil, {}
 local asker
 local moveButton
+local moreRow -- the line under the list that opens every quest to choose from
 local adviceLine, adviceButton
 local announcer
 local targetButton, lastMacro
@@ -504,6 +505,16 @@ function UI.Create()
   for index = 1, MAX_NEAR do nearRows[index] = questRow(frame) end
   nextHeader = sectionHeader("UP NEXT")
   for index = 1, MAX_NEXT do nextRows[index] = questRow(frame) end
+  moreRow = questRow(frame)
+  moreRow:SetScript("OnClick", function() UI.Pick() end)
+  moreRow:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+    GameTooltip:AddLine("Choose a quest yourself", 1, 0.82, 0)
+    GameTooltip:AddLine("Lists every quest in your log. Pick one and the arrow stays on it until its work is done; "
+      .. "what is far from it waits, hand-ins included.", 1, 1, 1, true)
+    GameTooltip:AddLine("The quest log has the same button beside it.", 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end)
 
   -- Friends: who is connected and whether they are on the same quest.
   partyHeader = sectionHeader("PARTY")
@@ -809,6 +820,18 @@ local function setLists(withLists)
     end
   end
   for index = 1, #nearRows do nearRows[index]:Hide() end
+  if withLists and ns.db.showNext then
+    local _, pinnedTitle = Planner.Pinned()
+    moreRow.label:SetText(pinnedTitle and ("|cffffd100PINNED|r  |cffc8c8c8" .. pinnedTitle .. "|r")
+      or "|cff8c8c8cAll my quests: choose what to do first|r")
+    moreRow.right:SetText(pinnedTitle and "|cffc8c8c8change|r" or "|cff8c8c8c>|r")
+    moreRow:ClearAllPoints()
+    moreRow:SetPoint("TOPLEFT", 6, y)
+    moreRow:Show()
+    y = y - ROW
+  else
+    moreRow:Hide()
+  end
 
   -- The party, one line each.
   local members = withLists and ns.Party.Members() or {}
@@ -958,6 +981,7 @@ function UI.Refresh()
   end
 
   setLists(true)
+  if not logButton then pcall(UI.HookQuestLog) end
   UI.SyncSecure()
   pcall(updatePin)
   pcall(updateStepPins)
@@ -1138,6 +1162,81 @@ function UI.Ask(title, detail, onAccept, onDecline)
 end
 
 --- A new step is on show: flash the frame and make a sound, so it isn't missed.
+--- The quest selected in the game's own quest log, whichever kind of log this client has.
+local function logSelection()
+  local questId
+  if QuestMapFrame_GetDetailQuestID then
+    local ok, id = pcall(QuestMapFrame_GetDetailQuestID)
+    if ok and type(id) == "number" and id > 0 then questId = id end
+  end
+  if not questId and C_QuestLog and C_QuestLog.GetSelectedQuest then
+    local ok, id = pcall(C_QuestLog.GetSelectedQuest)
+    if ok and type(id) == "number" and id > 0 then questId = id end
+  end
+  if not questId and GetQuestLogSelection then
+    local ok, index = pcall(GetQuestLogSelection)
+    if ok and type(index) == "number" and index > 0 then
+      if C_QuestLog and C_QuestLog.GetInfo then
+        local fine, info = pcall(C_QuestLog.GetInfo, index)
+        if fine and type(info) == "table" and not info.isHeader then questId = info.questID end
+      end
+      if not questId and GetQuestLogTitle then
+        local fine, _, _, _, isHeader, _, _, _, id = pcall(GetQuestLogTitle, index)
+        if fine and not isHeader and type(id) == "number" and id > 0 then questId = id end
+      end
+    end
+  end
+  if type(questId) ~= "number" or questId <= 0 then return nil end
+  return questId, ns.Data.Quest.name(questId)
+end
+
+--- A button beside the game's quest log: pin the quest that is selected there.
+local logButton
+function UI.HookQuestLog()
+  if logButton then return end
+  local host = (type(QuestLogFrame) == "table" and QuestLogFrame.GetObjectType and QuestLogFrame)
+    or (type(QuestMapFrame) == "table" and QuestMapFrame.GetObjectType and QuestMapFrame) or nil
+  if not host then return end
+  logButton = CreateFrame("Button", nil, host)
+  logButton:SetSize(210, 24)
+  logButton:SetFrameStrata("HIGH")
+  -- Outside the log's right edge, so it never covers the log's own buttons.
+  logButton:SetPoint("TOPLEFT", host, "TOPRIGHT", host == QuestLogFrame and -30 or 4, -44)
+  UI.Skin(logButton, 0.95)
+  local glow = logButton:CreateTexture(nil, "HIGHLIGHT")
+  glow:SetAllPoints()
+  glow:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.18)
+  logButton.label = text(logButton, "GameFontNormalSmall", 198)
+  logButton.label:SetPoint("LEFT", 8, 0)
+  logButton:SetScript("OnClick", function(self)
+    if not self.questId then return end
+    if Planner.Pinned() == self.questId then Planner.Pin(nil) else Planner.Pin(self.questId, self.title) end
+    self.since = 1 -- show the new state at once
+  end)
+  logButton:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+    GameTooltip:AddLine("LevelPilot", ACCENT[1], ACCENT[2], ACCENT[3])
+    GameTooltip:AddLine("Sends the quest selected in your log to the arrow. It stays on that quest until its work "
+      .. "is done; what is far from it waits, hand-ins included.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  logButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  logButton:SetScript("OnUpdate", function(self, elapsed)
+    self.since = (self.since or 1) + elapsed
+    if self.since < 0.25 then return end
+    self.since = 0
+    local questId, title = logSelection()
+    self.questId, self.title = questId, title
+    if not questId or not ns.ready or not ns.db.shown then
+      self.label:SetText("|cff33d6ffLevel|rPilot  |cff8c8c8cselect a quest|r")
+    elseif Planner.Pinned() == questId then
+      self.label:SetText("|cff33d6ffLevel|rPilot  |cffffd100pinned|r  |cffc8c8c8click to release|r")
+    else
+      self.label:SetText("|cff33d6ffLevel|rPilot  |cffffffffdo this quest first|r")
+    end
+  end)
+end
+
 --- A short list of the quests that can be pinned, opened from the quest name on the guide.
 local picker
 function UI.Pick()

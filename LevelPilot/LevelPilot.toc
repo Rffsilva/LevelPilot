@@ -2,7 +2,7 @@
 ## Title: |cff33d6ffLevel|rPilot
 ## Notes: Leveling guide: one arrow, one instruction. Always tells you the next quest step and exactly where to go. /lp
 ## Author: Ricardo
-## Version: 3.4.0
+## Version: 3.5.0
 ## Category: Quests
 ## IconTexture: Interface\AddOns\LevelPilot\Media\icon
 ## OptionalDeps: QuestieDB, Questie

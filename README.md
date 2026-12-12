@@ -16,12 +16,13 @@ LevelPilot is a leveling guide for World of Warcraft that never makes you open a
 - **One step at a time.** What to do, who to talk to, how far and which way.
 - **Everything at this spot.** Other quests you can work on right here are listed under the arrow with their progress, then the next stops with their distance.
 - **Click a quest name** anywhere in the addon to open it in your quest log.
-- **Pick your own.** Right-click a quest on the guide to pin it. The arrow stays on that quest until its work is done, and what is around it comes next.
+- **Pick your own.** Select any quest in your quest log and click the LevelPilot button beside it, or choose from "All my quests" on the guide. The arrow stays on that quest until its work is done, and what is around it comes next.
 - **Fewer walks back.** Hand-ins close to each other are saved up for one trip.
 
 ### A plan built on XP an hour
 - **Every option ranked.** Each zone, each dungeon and plain mob grinding is scored by experience an hour, with the trip there counted against it.
 - **The route for the next levels.** The plan lays out which zones to do in which order, and why. Hover a line for the reasoning, click it to head there.
+- **Dungeon runs prepared.** Choose a dungeon in the plan and the arrow first takes you to pick up its quests, nearest first, then to the entrance.
 - **Real travel times.** It counts only the flight paths you have discovered, and uses boats, and your hearthstone when that is quicker.
 - **It learns your pace.** After an hour of play the estimates are tuned to how fast you actually level.
 
