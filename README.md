@@ -4,7 +4,7 @@
 
 **One arrow. One instruction. The fastest way to the next level.**
 
-LevelPilot is a leveling guide for World of Warcraft that never makes you open a map and wonder what to do next. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Kill quests come first.
+LevelPilot is a leveling guide for World of Warcraft that never makes you open a map and wonder what to do next. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Prefer kill quests? One setting puts them first.
 
 [![Download LevelPilot](https://img.shields.io/badge/Download-LevelPilot.zip-33d6ff?style=for-the-badge)](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot.zip)
 

@@ -197,7 +197,7 @@ local function create()
   -- 2. Which quests, and in what order.
   page, y = addPage("Quests", "Which quests the guide picks, and what it does at a quest giver.")
   cycle(page, y, "killPriority", "Kill quests first", {
-    { 2, "On" }, { 3, "Strongly" }, { 1, "Off (nearest first)" },
+    { 1, "Off (nearest first)" }, { 2, "On" }, { 3, "Strongly" },
   })
   y = y - 30
   cycle(page, y, "maxAbove", "Pick up quests up to", {

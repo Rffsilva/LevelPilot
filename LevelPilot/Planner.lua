@@ -1,6 +1,7 @@
 -- LevelPilot: Planner
 -- Turns the quest log and the quests on offer into steps, scores them by distance and kind, and
--- picks the one to do now. Kill quests count as closer than they are, so they come first.
+-- picks the one to do now. With the kill-quest preference on, kill quests count as closer than
+-- they are, so they come first.
 
 local ADDON, ns = ...
 
@@ -387,7 +388,7 @@ local function soloWeight(step)
   if step.kind == "errand" then return step.urgency or 0.5 end
   if step.kind == "dungeon" then return Planner.headingDungeon and 0.02 or 0.1 end -- ahead of far quests, behind what is right here
   if step.kind == "travel" then return Planner.heading and 0.02 or 0.3 end  -- after what is close by, before wandering
-  local priority = ns.db.killPriority or 2
+  local priority = ns.db.killPriority or 1
   local kind = step.kind
   if kind == "kill" then
     return priority == 3 and 0.2 or priority == 2 and 0.4 or 1

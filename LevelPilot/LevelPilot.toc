@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cff33d6ffLevel|rPilot
-## Notes: Leveling guide: one arrow, one instruction. Always tells you the next quest step and exactly where to go, kill quests first. /lp
+## Notes: Leveling guide: one arrow, one instruction. Always tells you the next quest step and exactly where to go. /lp
 ## Author: Ricardo
 ## Version: 3.3.0
 ## Category: Quests

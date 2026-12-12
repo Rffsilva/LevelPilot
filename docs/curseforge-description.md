@@ -2,7 +2,7 @@
 
 **One arrow. One instruction. The fastest way to the next level.**
 
-LevelPilot is a leveling guide for WoW Forever. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Kill quests come first.
+LevelPilot is a leveling guide for WoW Forever. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Prefer kill quests? One setting puts them first.
 
 ![LevelPilot: the guide, the plan and the zone advice](https://raw.githubusercontent.com/Rffsilva/LevelPilot/main/docs/overview.png)
 
