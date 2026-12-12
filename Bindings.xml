@@ -1,0 +1,9 @@
+<Bindings>
+	<Binding name="CLICK LevelPilotTargetButton:LeftButton" header="LEVELPILOT" category="ADDONS"/>
+	<Binding name="LEVELPILOT_TOGGLE" category="ADDONS">
+		LevelPilot_Toggle()
+	</Binding>
+	<Binding name="LEVELPILOT_SKIP" category="ADDONS">
+		LevelPilot_Skip()
+	</Binding>
+</Bindings>

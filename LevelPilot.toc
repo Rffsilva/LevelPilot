@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: |cff33d6ffLevel|rPilot
+## Notes: Leveling guide: one arrow, one instruction. Always tells you the next quest step and exactly where to go, kill quests first. /lp
+## Author: Ricardo
+## Version: 3.3.0
+## Category: Quests
+## IconTexture: Interface\Icons\Ability_Hunter_Pathfinding
+## OptionalDeps: QuestieDB, Questie
+## SavedVariables: LevelPilotDB
+## SavedVariablesPerCharacter: LevelPilotCharDB
+
+Core.lua
+Data.lua
+Quests.lua
+Zones.lua
+Guide.lua
+Town.lua
+Travel.lua
+Rares.lua
+Gear.lua
+Party.lua
+Planner.lua
+Plan.lua
+UI.lua
+Advisor.lua
+Options.lua
+Auto.lua

@@ -1,0 +1,70 @@
+# LevelPilot
+
+**One arrow. One instruction. The fastest way to the next level.**
+
+LevelPilot is a leveling guide for World of Warcraft that never makes you open a map and wonder what to do next. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Kill quests come first.
+
+![LevelPilot: the guide, the plan and the zone advice](docs/overview.png)
+
+## What it does
+
+### Follow the arrow
+- **One step at a time.** What to do, who to talk to, how far and which way.
+- **Everything at this spot.** Other quests you can work on right here are listed under the arrow with their progress, then the next stops with their distance.
+- **Click a quest name** anywhere in the addon to open it in your quest log.
+- **Fewer walks back.** Hand-ins close to each other are saved up for one trip.
+
+### A plan built on XP an hour
+- **Every option ranked.** Each zone, each dungeon and plain mob grinding is scored by experience an hour, with the trip there counted against it.
+- **The route for the next levels.** The plan lays out which zones to do in which order, and why. Hover a line for the reasoning, click it to head there.
+- **Real travel times.** It counts only the flight paths you have discovered, and uses boats, and your hearthstone when that is quicker.
+- **It learns your pace.** After an hour of play the estimates are tuned to how fast you actually level.
+
+### Made for parties
+- **One shared plan.** Friends running LevelPilot get the same plan and the same next quest, worked out from the quests each of you still has.
+- **Your figure beside the party's.** The group plan shows the party's average XP an hour and yours in brackets.
+- **Suggest a move.** Click any line of the plan and your friends get a pop-up to accept or decline. Accepting points their arrow there too.
+- **See who is where.** The guide shows who has arrived, who is on the way and who is on the same quest.
+
+### The small things
+- **Quest log cleanup.** Old quests worth dropping, each with the reason.
+- **Rare mobs** in your zone, with level, direction and coordinates.
+- **Town errands** when you are passing anyway: trainer, repairs, a full bag.
+- **Upgrade hints** on item tooltips and quest rewards.
+
+### It stays out of your way
+Nothing is accepted, handed in, abandoned, sold or equipped for you. Automatic accept and hand-in exist, and are off until you turn them on. Abandoning a quest always takes your own two clicks.
+
+## Install
+
+1. Download the repository and put the folder in `Interface/AddOns`, named `LevelPilot`.
+2. Install **QuestieDB**. LevelPilot reads its quest data from it.
+3. Log in. The arrow appears as soon as the quest data has loaded.
+
+Built for WoW Forever (interface 16001).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/lp` | Show or hide the guide, and list the commands |
+| `/lp plan` | The fastest route for the next levels, with dungeons |
+| `/lp zones` | Where to quest next, what to pick up, quest log cleanup |
+| `/lp group` / `/lp solo` | Follow the party's plan or your own |
+| `/lp party` | Who in the party is connected |
+| `/lp skip` / `/lp unskip` | Skip the current quest, or bring skipped quests back |
+| `/lp options` | Settings |
+
+The minimap button opens the plan. Shift-click hides the guide, right-click opens the options.
+
+## Party sync and privacy
+
+In a party, LevelPilot talks to other copies of itself over the game's party addon channel. It sends quest numbers, your level, the plan and the step you are on. Nothing leaves the game.
+
+## Credits
+
+Quest data comes from [QuestieDB](https://github.com/Questie/Questie), the work of the Questie team and its many contributors. LevelPilot is a separate project and is not affiliated with them.
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE)
