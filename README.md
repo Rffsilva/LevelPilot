@@ -16,6 +16,7 @@ LevelPilot is a leveling guide for World of Warcraft that never makes you open a
 - **One step at a time.** What to do, who to talk to, how far and which way.
 - **Everything at this spot.** Other quests you can work on right here are listed under the arrow with their progress, then the next stops with their distance.
 - **Click a quest name** anywhere in the addon to open it in your quest log.
+- **Pick your own.** Right-click a quest on the guide to pin it. The arrow stays on that quest until its work is done, and what is around it comes next.
 - **Fewer walks back.** Hand-ins close to each other are saved up for one trip.
 
 ### A plan built on XP an hour
@@ -58,6 +59,7 @@ Built for WoW Forever (interface 16001).
 | `/lp zones` | Where to quest next, what to pick up, quest log cleanup |
 | `/lp group` / `/lp solo` | Follow the party's plan or your own |
 | `/lp party` | Who in the party is connected |
+| `/lp pin` / `/lp unpin` | Choose a quest to do first, or go back to the usual order |
 | `/lp skip` / `/lp unskip` | Skip the current quest, or bring skipped quests back |
 | `/lp options` | Settings |
 

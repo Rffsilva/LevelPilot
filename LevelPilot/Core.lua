@@ -269,6 +269,7 @@ function ns.SkipCurrent()
     return
   end
   ns.char.ignored[step.questId] = true
+  if ns.char.focus and ns.char.focus.id == step.questId then ns.char.focus = nil end
   ns.Print(("skipping \"%s\". Type /lp unskip to bring skipped quests back."):format(step.title or "?"))
   ns.Planner.current = nil
   ns.RequestRebuild()
@@ -315,6 +316,10 @@ SlashCmdList.LEVELPILOT = function(input)
     ns.Advisor.Toggle()
   elseif command == "trainer" then
     ns.Town.EnableTrainer()
+  elseif command == "pin" then
+    ns.UI.Pick()
+  elseif command == "unpin" then
+    ns.Planner.Pin(nil)
   elseif command == "skip" then
     ns.SkipCurrent()
   elseif command == "unskip" then
@@ -331,6 +336,7 @@ SlashCmdList.LEVELPILOT = function(input)
     ns.Print("  /lp plan - the fastest route for the next levels, with dungeons")
     ns.Print("  /lp zones - where to quest next, what to pick up, and quest log cleanup")
     ns.Print("  /lp options - settings   |   /lp trainer - turn trainer reminders back on")
+    ns.Print("  /lp pin - choose a quest to do first   |   /lp unpin - back to the usual order")
     ns.Print("  /lp skip - skip the current quest   |   /lp unskip - bring skipped quests back")
     ns.Print("  /lp lock - lock or unlock the frame   |   /lp reset - move the frame back")
   end

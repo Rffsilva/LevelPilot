@@ -22,6 +22,7 @@ local DWELL = 12           -- seconds at a cleared spot before the arrow moves o
 local REVISIT = 150        -- seconds before a cleared spot is suggested again
 local HUB_RANGE = 120      -- yards: pick-ups and hand-ins this close come first
 local FAR = 50000          -- score of a step on another continent
+local PIN_AREA = 600       -- yards around a pinned quest that count as "the same area"
 local UNKNOWN = 1000000    -- score of a step with no known place
 
 local visited = setmetatable({}, { __mode = "k" }) -- point -> time it may be suggested again
@@ -546,6 +547,7 @@ function Planner.Tick()
   for i = #ranked, 1, -1 do ranked[i] = nil end
   for i = 1, #steps do
     steps[i].follow = nil
+    steps[i].pinned = nil
     score(steps[i], continent, px, py, now, level, solo)
     ranked[i] = steps[i]
   end
@@ -584,6 +586,49 @@ function Planner.Tick()
       end
     end
   end
+  -- A quest the player pinned: its steps come first, then what is around it. What is far
+  -- away, hand-ins included, waits until the pin is released.
+  local pin = ns.char.focus
+  if pin then
+    local any, work = false, false
+    for i = 1, #ranked do
+      local step = ranked[i]
+      if step.questId == pin.id and step.kind ~= "errand" then
+        any = true
+        if step.kind ~= "turnin" then work = true end
+      end
+    end
+    if work then pin.work = true end
+    if any and not (pin.work and not work) then
+      local first
+      for i = 1, #ranked do
+        local step = ranked[i]
+        if step.questId == pin.id and step.kind ~= "errand" then
+          step.pinned = true
+          step.score = step.score / UNKNOWN - 2 -- ahead of everything, in their own order
+          if not first or step.score < first.score then first = step end
+        end
+      end
+      local spot = first and not first.offContinent and first.point
+      if spot then
+        for i = 1, #ranked do
+          local step = ranked[i]
+          local point = step.point
+          if not step.pinned and step.kind ~= "errand" then
+            if not point or step.offContinent or point.c ~= spot.c
+              or (point.x - spot.x) ^ 2 + (point.y - spot.y) ^ 2 > PIN_AREA * PIN_AREA then
+              step.score = step.score + 50000
+            end
+          end
+        end
+      end
+    elseif now - (pin.since or 0) > 3 then
+      -- Its work is done, or the quest is gone: back to the usual order.
+      ns.char.focus = nil
+      ns.Print(any and ("\"%s\" is done. The pin is released: back to the usual order."):format(pin.title or "Your quest")
+        or ("\"%s\" is finished. The pin is released."):format(pin.title or "That quest"))
+    end
+  end
   table.sort(ranked, better)
 
   -- Stay on the current step unless another one is clearly better: no flip-flopping.
@@ -599,12 +644,13 @@ function Planner.Tick()
   if previous and best and previous ~= best and previous.point and not previous.offContinent then
     local fighting = UnitAffectingCombat("player") and (previous.kind == "kill" or previous.kind == "loot")
     if fighting or best.score > previous.score * 0.8 - 15 then chosen = previous end
+    if best.pinned and not previous.pinned and not fighting then chosen = best end
   end
 
   -- Group plan: be on the same quest as the player who leads it, when this character has a step
   -- for that quest. Selling, repairing and the like still come first.
   local target, leader = ns.Party.Target()
-  if target and not (chosen and chosen.kind == "errand") then
+  if target and not (chosen and (chosen.kind == "errand" or chosen.pinned)) then
     local same, any
     local accepting = target.kind == "a"
     for i = 1, #ranked do
@@ -678,6 +724,51 @@ end
 function Planner.HeadingName()
   if Planner.headingDungeon then return Planner.headingDungeon end
   return Planner.heading and Zones.Name(Planner.heading) or nil
+end
+
+--- Pin a quest: the arrow stays on it until its work is done. Nil releases the pin.
+function Planner.Pin(questId, title)
+  local pin = ns.char.focus
+  if not questId then
+    if pin then ns.Print(("\"%s\" released. Back to the usual order."):format(pin.title or "Your quest")) end
+    ns.char.focus = nil
+  else
+    ns.char.ignored[questId] = nil -- a skipped quest picked by hand counts again
+    ns.char.focus = { id = questId, title = title, since = GetTime() }
+    ns.Print(("pinned \"%s\". The arrow stays on it; right-click the quest name on the guide to release it."):format(
+      title or "that quest"))
+  end
+  ns.RequestRebuild()
+end
+
+--- The pinned quest's number, or nil.
+function Planner.Pinned()
+  local pin = ns.char.focus
+  return pin and pin.id or nil, pin and pin.title or nil
+end
+
+--- The quests that can be pinned: those in the log, nearest first, then a few to pick up.
+---@return table list { { questId, title, kind, distance, inLog }, ... }
+function Planner.Choices(limit)
+  local log, offers, seen = {}, {}, {}
+  for i = 1, #Planner.ranked do
+    local step = Planner.ranked[i]
+    local kind = step.kind
+    if step.questId and not seen[step.questId] and kind ~= "errand" and kind ~= "travel" and kind ~= "dungeon"
+      and kind ~= "grind" then
+      seen[step.questId] = true
+      local choice = { questId = step.questId, title = step.title or step.headline, kind = kind, level = step.level,
+        distance = (not step.offContinent) and step.distance or nil, inLog = kind ~= "accept", pinned = step.pinned }
+      if choice.inLog then log[#log + 1] = choice elseif #offers < 5 and choice.distance then offers[#offers + 1] = choice end
+    end
+  end
+  table.sort(log, function(a, b)
+    if (a.distance or 1e9) ~= (b.distance or 1e9) then return (a.distance or 1e9) < (b.distance or 1e9) end
+    return a.questId < b.questId
+  end)
+  for _, choice in ipairs(offers) do log[#log + 1] = choice end
+  for i = #log, (limit or 18) + 1, -1 do log[i] = nil end
+  return log
 end
 
 local SAME_AREA = 160 -- yards: close enough to do in the same go

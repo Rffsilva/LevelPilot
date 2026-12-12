@@ -272,7 +272,7 @@ local function create()
   checkbox(page, y, "rares", "Rare mob alerts", "Shouts when a rare is in front of you.")
   y = y - STEP - 4
   local commands = label(page, "|cffffd100Commands|r\n/lp  help        /lp plan  the plan        /lp zones  zones and cleanup\n"
-    .. "/lp group  /lp solo  plan mode        /lp party  who is connected\n/lp skip  /lp unskip        /lp options", "GameFontHighlightSmall")
+    .. "/lp group  /lp solo  plan mode        /lp party  who is connected\n/lp pin  choose a quest        /lp skip  /lp unskip        /lp options", "GameFontHighlightSmall")
   commands:SetPoint("TOPLEFT", 20, y)
   commands:SetWidth(WIDTH - 40)
   commands:SetSpacing(4)

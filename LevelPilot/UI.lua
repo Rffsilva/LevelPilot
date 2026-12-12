@@ -283,6 +283,11 @@ local function showTooltip(self)
   end
   GameTooltip:AddLine(" ")
   if step and step.questId then GameTooltip:AddLine("Click the quest name: open it in your quest log", 0.4, 0.8, 1) end
+  if step and step.pinned then
+    GameTooltip:AddLine("Pinned by you. Right-click the quest name: release it", 1, 0.82, 0)
+  else
+    GameTooltip:AddLine("Right-click the quest name: choose a quest to do first", 1, 0.82, 0)
+  end
   if not ns.db.locked then GameTooltip:AddLine("Drag to move", 0.6, 0.6, 0.6) end
   GameTooltip:Show()
 end
@@ -335,9 +340,15 @@ local function questRow(parent)
   row.right:SetJustifyH("RIGHT")
   row.label = text(row, "GameFontHighlightSmall", WIDTH - 12 - 70)
   row.label:SetPoint("LEFT", 6, 0)
-  row:SetScript("OnClick", function(self)
+  row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  row:SetScript("OnClick", function(self, button)
     local step = self.step
-    if step and step.questId then ns.OpenQuest(step.questId, step.title) end
+    if not step or not step.questId then return end
+    if button == "RightButton" then
+      Planner.Pin(step.questId, step.title)
+    else
+      ns.OpenQuest(step.questId, step.title)
+    end
   end)
   row:SetScript("OnEnter", function(self)
     local step = self.step
@@ -346,7 +357,10 @@ local function questRow(parent)
     GameTooltip:AddLine(step.title or step.headline or "", 1, 0.82, 0)
     if step.headline and step.headline ~= step.title then GameTooltip:AddLine(step.headline, 1, 1, 1, true) end
     if step.sub and step.sub ~= "" then GameTooltip:AddLine(step.sub, 0.8, 0.8, 0.8, true) end
-    if step.questId then GameTooltip:AddLine("Click: open it in your quest log", 0.4, 0.8, 1) end
+    if step.questId then
+      GameTooltip:AddLine("Click: open it in your quest log", 0.4, 0.8, 1)
+      GameTooltip:AddLine("Right-click: do this quest first", 1, 0.82, 0)
+    end
     GameTooltip:Show()
   end)
   row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -444,9 +458,14 @@ function UI.Create()
   titleButton:RegisterForDrag("LeftButton")
   titleButton:SetScript("OnDragStart", function() if not ns.db.locked then frame:StartMoving() end end)
   titleButton:SetScript("OnDragStop", function() frame:GetScript("OnDragStop")(frame) end)
-  titleButton:SetScript("OnClick", function()
+  titleButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  titleButton:SetScript("OnClick", function(_, button)
     local step = Planner.current
-    if step and step.questId then ns.OpenQuest(step.questId, step.title) end
+    if button == "RightButton" then
+      if step and step.pinned then Planner.Pin(nil) else UI.Pick() end
+    elseif step and step.questId then
+      ns.OpenQuest(step.questId, step.title)
+    end
   end)
   titleButton:SetScript("OnEnter", showTooltip)
   titleButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -917,7 +936,7 @@ function UI.Refresh()
   local color = KINDS[step.kind] or NEUTRAL
   stripe:SetColorTexture(color[1], color[2], color[3], 1)
   headerTint:SetColorTexture(color[1], color[2], color[3], 0.16)
-  tagText:SetText(colorCode(step.kind) .. color[4] .. "|r"
+  tagText:SetText(colorCode(step.kind) .. color[4] .. "|r" .. (step.pinned and " |cffffd100PINNED|r" or "")
     .. (step.title and ("   |cffd0d0d0" .. step.title .. "|r") or ""))
   headline:SetText(step.headline or "")
   subline:SetText(step.stuck and "|cffffb84dSlow going? Click the X to do another quest first.|r" or ((step.sub or "") .. ns.Party.Note(step)))
@@ -1119,6 +1138,69 @@ function UI.Ask(title, detail, onAccept, onDecline)
 end
 
 --- A new step is on show: flash the frame and make a sound, so it isn't missed.
+--- A short list of the quests that can be pinned, opened from the quest name on the guide.
+local picker
+function UI.Pick()
+  if not frame then return end
+  if picker and picker:IsShown() then picker:Hide() return end
+  if not picker then
+    picker = CreateFrame("Frame", nil, UIParent)
+    picker:SetFrameStrata("DIALOG")
+    picker:SetWidth(WIDTH)
+    picker:EnableMouse(true)
+    UI.Skin(picker, 0.96)
+    picker.title = text(picker, "GameFontNormalSmall", WIDTH - 2 * PAD)
+    picker.title:SetPoint("TOPLEFT", PAD, -7)
+    picker.rows = {}
+  end
+  local choices = Planner.Choices(16)
+  local pinnedId = Planner.Pinned()
+  local lines = {}
+  if pinnedId then lines[#lines + 1] = { release = true } end
+  for _, choice in ipairs(choices) do lines[#lines + 1] = choice end
+  lines[#lines + 1] = { close = true }
+  picker.title:SetText(#choices > 0 and "|cffffd100DO WHICH QUEST FIRST?|r" or "|cffffd100No quests to choose from here.|r")
+  for index, line in ipairs(lines) do
+    local row = picker.rows[index]
+    if not row then
+      row = CreateFrame("Button", nil, picker)
+      row:SetSize(WIDTH - 12, ROW + 2)
+      local glow = row:CreateTexture(nil, "HIGHLIGHT")
+      glow:SetAllPoints()
+      glow:SetColorTexture(1, 1, 1, 0.09)
+      row.right = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+      row.right:SetPoint("RIGHT", -4, 0)
+      row.label = text(row, "GameFontHighlightSmall", WIDTH - 12 - 70)
+      row.label:SetPoint("LEFT", 6, 0)
+      row:SetScript("OnClick", function(self)
+        local chosen = self.line
+        picker:Hide()
+        if chosen.release then Planner.Pin(nil) elseif chosen.questId then Planner.Pin(chosen.questId, chosen.title) end
+      end)
+      picker.rows[index] = row
+    end
+    row.line = line
+    row:SetPoint("TOPLEFT", 6, -24 - (index - 1) * (ROW + 2))
+    if line.release then
+      row.label:SetText("|cff55ff55Let LevelPilot choose again|r")
+      row.right:SetText("")
+    elseif line.close then
+      row.label:SetText("|cff8c8c8cClose|r")
+      row.right:SetText("")
+    else
+      local state = line.kind == "accept" and "|cff9fd3ffpick up|r  " or line.kind == "turnin" and "|cff55ff55hand in|r  " or ""
+      row.label:SetText((line.questId == pinnedId and "|cffffd100> |r" or "") .. state .. (line.title or "?"))
+      row.right:SetText(line.distance and formatDistance(line.distance) or "far")
+    end
+    row:Show()
+  end
+  for index = #lines + 1, #picker.rows do picker.rows[index]:Hide() end
+  picker:SetHeight(24 + #lines * (ROW + 2) + 6)
+  picker:ClearAllPoints()
+  picker:SetPoint("TOPLEFT", frame, "TOPRIGHT", 4, 0)
+  picker:Show()
+end
+
 function UI.OnStepChanged(step)
   if not frame or not step or not ns.db.shown then return end
   UI.Announce(ns.Guide.Instruction(step))

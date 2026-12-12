@@ -10,6 +10,7 @@ LevelPilot is a leveling guide for WoW Forever. It reads your quest log, works o
 - **One step at a time.** What to do, who to talk to, how far and which way.
 - **Everything at this spot.** Other quests you can work on right here are listed under the arrow, then the next stops with their distance.
 - **Click a quest name** to open it in your quest log.
+- **Pick your own.** Right-click a quest on the guide to pin it. The arrow stays on that quest until its work is done, and what is around it comes next.
 - **Fewer walks back.** Hand-ins close to each other are saved up for one trip.
 
 ## A plan built on XP an hour
@@ -40,6 +41,7 @@ LevelPilot reads its quest data from the **QuestieDB** addon. The CurseForge app
 - `/lp` shows or hides the guide and lists the commands
 - `/lp plan` the fastest route for the next levels, with dungeons
 - `/lp zones` where to quest next, what to pick up, quest log cleanup
+- `/lp pin` choose a quest to do first, `/lp unpin` to go back to the usual order
 - `/lp group` and `/lp solo` follow the party's plan or your own
 - `/lp options` settings
 
