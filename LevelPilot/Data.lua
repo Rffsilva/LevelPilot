@@ -44,7 +44,7 @@ function Data.Init()
     local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
     local ok, loaded, reason = pcall(function() return load and load("LevelPilot_Data") end)
     if type(GetLibQuestieDB) ~= "function" then
-      return false, "No quest database. Install QuestieDB, or enable \"LevelPilot data\" in the addon list."
+      return false, "No quest database. Install and enable the QuestieDB addon."
         .. ((ok and reason) and (" (" .. tostring(reason) .. ")") or "")
     end
     Data.source = "built-in backup"
