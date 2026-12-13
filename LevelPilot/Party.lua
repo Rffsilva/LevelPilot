@@ -11,7 +11,7 @@ local Party = {}
 ns.Party = Party
 
 local PREFIX = "LevelPilot"
-ns.version = "3.5.0"
+ns.version = "3.5.1"
 local MAX_IDS = 150          -- quests asked about at once
 local PER_MESSAGE = 40       -- ids in one addon message (the game caps a message at 255 bytes)
 local MESSAGE_BYTES = 240    -- how long a packed message may get

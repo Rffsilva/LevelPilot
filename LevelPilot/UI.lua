@@ -150,6 +150,7 @@ local nextHeader, nextRows = nil, {}
 local partyHeader, partyRows = nil, {}
 local asker
 local moveButton
+local miniButton -- folds the guide down to its header line
 local moreRow -- the line under the list that opens every quest to choose from
 local adviceLine, adviceButton
 local announcer
@@ -301,6 +302,10 @@ function UI.ResetPosition()
 end
 
 local function updateArrow()
+  if ns.db.mini then
+    arrow:Hide()
+    return
+  end
   local step = Planner.current
   local point = step and (step.travelPoint or step.point)
   if not ns.ready or not point or (step.offContinent and not step.travelPoint) or step.here
@@ -442,17 +447,25 @@ function UI.Create()
     "The fastest route for the next levels: which zones, in what order, and when dungeons pay more.",
     function() ns.Plan.Toggle() end)
   planButton:SetPoint("RIGHT", advisor, "LEFT", -5, 0)
+  miniButton = iconButton(frame, "Interface\\Buttons\\UI-MinusButton-Up", "Minimise",
+    "Fold the guide down to one line, or open it again. The plan and the map marks keep working."
+    .. " To hide the guide completely: /lp, or the Guide tab in the settings.",
+    function()
+      ns.db.mini = not ns.db.mini
+      UI.Refresh()
+    end)
+  miniButton:SetPoint("TOPRIGHT", -113, -4)
   for _, button in ipairs({ advisor, planButton }) do
     local icon = button:GetNormalTexture()
     if icon and icon.SetTexCoord then icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
   end
 
-  tagText = text(frame, "GameFontNormalSmall", WIDTH - PAD - 120)
+  tagText = text(frame, "GameFontNormalSmall", WIDTH - PAD - 140)
   tagText:SetPoint("TOPLEFT", PAD, -6)
   -- The quest's name in the header opens it in the quest log.
   titleButton = CreateFrame("Button", nil, frame)
   titleButton:SetPoint("TOPLEFT", 4, -1)
-  titleButton:SetSize(WIDTH - 124, 21)
+  titleButton:SetSize(WIDTH - 144, 21)
   local titleGlow = titleButton:CreateTexture(nil, "HIGHLIGHT")
   titleGlow:SetAllPoints()
   titleGlow:SetColorTexture(1, 1, 1, 0.08)
@@ -927,9 +940,40 @@ local function message(title, body, detail)
   setLists(false)
 end
 
---- Redraw the text. The arrow itself turns every frame in `updateArrow`.
+--- Minimised: only the header line, with the instruction and the distance in it.
+local function applyMini()
+  local mini = ns.db.mini and true or false
+  miniButton:SetNormalTexture(mini and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
+  headline:SetShown(not mini)
+  subline:SetShown(not mini)
+  whereline:SetShown(not mini)
+  distanceText:SetShown(not mini)
+  if not mini then return end
+  arrow:Hide()
+  check:Hide()
+  setLists(false)
+  frame:SetHeight(23)
+  local step = Planner.current
+  if ns.ready and step and not Planner.noPosition then
+    local color = KINDS[step.kind] or NEUTRAL
+    local far = step.here and "|cff55ff55here|r"
+      or (step.point and not step.offContinent and step.distance and formatDistance(step.distance)) or ""
+    tagText:SetText(colorCode(step.kind) .. color[4] .. "|r" .. (step.pinned and " |cffffd100PINNED|r" or "")
+      .. "  |cffffffff" .. (step.headline or "") .. "|r  |cff8c8c8c" .. far .. "|r")
+  end
+end
+
+local refresh
+
+--- Redraw the guide. Minimised, only its header line is kept.
 function UI.Refresh()
   if not frame then return end
+  refresh()
+  if ns.db.shown then applyMini() end
+end
+
+--- Redraw the text. The arrow itself turns every frame in `updateArrow`.
+function refresh()
   frame:SetShown(ns.db.shown)
   if not ns.db.shown then
     if pin then pin:Hide() end

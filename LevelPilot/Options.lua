@@ -172,6 +172,10 @@ local function create()
 
   -- 1. The guide frame itself.
   page, y = addPage("Guide", "The frame with the arrow: what it shows and how it behaves.")
+  checkbox(page, y, "shown", "Show the guide", "The arrow and the quest list. Off: only the plan, from the minimap button or /lp plan.")
+  y = y - STEP
+  checkbox(page, y, "mini", "Minimised: one line with the instruction and the distance")
+  y = y - 30
   checkbox(page, y, "showNext", "Show what comes next", "A short list of the following steps under the arrow.")
   y = y - STEP
   checkbox(page, y, "announce", "Show each instruction on screen", "A large prompt when the next step changes.")

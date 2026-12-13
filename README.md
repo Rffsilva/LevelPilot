@@ -20,6 +20,7 @@ The first download works on its own. The second is the addon alone (about 100 KB
 - **Everything at this spot.** Other quests you can work on right here are listed under the arrow with their progress, then the next stops with their distance.
 - **Click a quest name** anywhere in the addon to open it in your quest log.
 - **Pick your own.** Select any quest in your quest log and click the LevelPilot button beside it, or choose from "All my quests" on the guide. The arrow stays on that quest until its work is done, and what is around it comes next.
+- **As small as you like.** Fold the guide down to one line, or switch it off and keep only the plan.
 - **Fewer walks back.** Hand-ins close to each other are saved up for one trip.
 
 ### A plan built on XP an hour

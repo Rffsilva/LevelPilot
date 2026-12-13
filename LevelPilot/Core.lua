@@ -34,6 +34,7 @@ local defaults = {
   rares = true,        -- shout when a rare mob is in front of you
   gear = true,         -- upgrade lines on tooltips, reward and bag advice
   announce = true,     -- show each new instruction in the middle of the screen
+  mini = false,        -- the guide folded down to its header line
   minimap = true,      -- a small button on the minimap
   minimapAngle = 205,  -- where on the minimap's edge, in degrees
   welcomed = false,    -- the first-run welcome was shown
