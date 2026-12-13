@@ -7,6 +7,9 @@
 LevelPilot is a leveling guide for World of Warcraft that never makes you open a map and wonder what to do next. It reads your quest log, works out what pays the most experience an hour from where you are standing, and points an arrow at it. Prefer kill quests? One setting puts them first.
 
 [![Download LevelPilot](https://img.shields.io/badge/Download-LevelPilot.zip-33d6ff?style=for-the-badge)](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot.zip)
+[![Download without the database](https://img.shields.io/badge/Download-without_database-8c8c8c?style=for-the-badge)](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot-without-database.zip)
+
+The first download works on its own. The second is the addon alone (about 100 KB) for players who already have QuestieDB installed.
 
 ![LevelPilot: the guide, the plan and the zone advice](docs/overview.png)
 
@@ -46,6 +49,8 @@ Nothing is accepted, handed in, abandoned, sold or equipped for you. Automatic a
 1. [Download LevelPilot.zip](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot.zip) and unzip it.
 2. Copy the `LevelPilot` and `LevelPilot_Data` folders into `Interface/AddOns`.
 3. Log in. The arrow appears as soon as the quest data has loaded.
+
+**Already have QuestieDB?** Take [the download without the database](https://github.com/Rffsilva/LevelPilot/releases/latest/download/LevelPilot-without-database.zip) and copy only the `LevelPilot` folder.
 
 **Quest data.** If you have QuestieDB installed, LevelPilot uses it. If not, it loads `LevelPilot_Data`, a built-in copy of the same database, so it works on its own.
 
